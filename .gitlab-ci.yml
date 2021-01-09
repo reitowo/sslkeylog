@@ -1,0 +1,28 @@
+stages:
+  - deps
+  - build
+
+build-image:
+  image: docker:19.03.12
+  stage: deps
+  resource_group: docker-$CI_COMMIT_REF_SLUG
+  only:
+    changes:
+      - docker/Dockerfile
+  services:
+    - docker:19.03.12-dind
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - cd docker && docker build -t $IMAGE_TAG .
+    - docker push $IMAGE_TAG
+
+build:
+  image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
+  stage: build
+  script:
+    - env PATH=/home/user/ios-arm64e-clang-toolchain/bin:$PATH /home/user/dragon/dragon b
+  artifacts:
+    paths:
+      - packages/*.deb
