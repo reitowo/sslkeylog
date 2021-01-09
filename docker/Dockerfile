@@ -8,7 +8,13 @@ RUN eatmydata apt-get install -y git curl xz-utils ninja-build python3 python3-y
 USER user
 WORKDIR /home/user
 
-RUN curl -sL https://github.com/sbingner/llvm-project/releases/download/v10.0.0-1/linux-ios-arm64e-clang-toolchain.tar.lzma | tar xJ
-RUN git clone https://github.com/DragonBuild/dragon && cd dragon && git submodule update --init --recursive
+RUN curl -L https://github.com/sbingner/llvm-project/releases/download/v10.0.0-1/linux-ios-arm64e-clang-toolchain.tar.lzma | tar xJ && \
+    rm -f ios-arm64e-clang-toolchain/lib/*.a
+
+RUN git clone https://github.com/DragonBuild/dragon && \
+    cd dragon && \
+    git submodule update --init --recursive && \
+    rm -rf .git
+
 COPY dragongen-clang-triple.diff .
 RUN patch -p1 -d dragon/DragonGen < dragongen-clang-triple.diff
