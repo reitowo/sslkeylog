@@ -1,0 +1,14 @@
+---
+name: SSLKeyLog
+id: xyz.nicolas17.sslkeylog
+version: 0.1
+author: nicolas17
+depends: mobilesubstrate
+
+SSLKeyLog:
+    type: tweak
+    files:
+        - SSLKeyLog.m
+
+# vim: ft=yaml
+
