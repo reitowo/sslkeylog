@@ -13,6 +13,7 @@ SSLKeyLog:
     type: tweak
     files:
         - SSLKeyLog.m
+    ldflags: "-lboringssl"
 
 # vim: ft=yaml
 
