@@ -93,11 +93,6 @@ void SSL_CTX_set_keylog_callback(SSL_CTX *ctx, void (*cb)(const SSL *ssl, const 
 
 SSL_CTX *(*orig_SSL_CTX_new)(const SSL_METHOD *method);
 
-struct boringssl_ctx {
-    char padding[0x2a8];
-    void (*keylog_callback)(const SSL *ssl, const char *line);
-};
-
 static void boringssl_keylog(const SSL *ssl, const char *line) {
     os_log(OS_LOG_DEFAULT, "Tweak: BSSL: %{public}s", line);
 }
@@ -106,8 +101,8 @@ static SSL_CTX *my_SSL_CTX_new(const SSL_METHOD *method) {
     SSL_CTX* ctx = orig_SSL_CTX_new(method);
     os_log(OS_LOG_DEFAULT, "Tweak: BSSL creating context");
 
-    struct boringssl_ctx* ctx_guts = (struct boringssl_ctx*)ctx;
-    ctx_guts->keylog_callback = &boringssl_keylog;
+    void** keylog_callback = (void**)((char*)ctx + 0x2a8);
+    *keylog_callback = &boringssl_keylog;
 
     return ctx;
 }
