@@ -113,7 +113,7 @@ static SSL_CTX *my_SSL_CTX_new(const SSL_METHOD *method) {
 MSInitialize {
     os_log(OS_LOG_DEFAULT, "Tweak: loading3");
     // SecureTransport
-    MSHookFunction(&SSLHandshake, &mySSLHandshake, &origSSLHandshake);
+    MSHookFunction(&SSLHandshake, &mySSLHandshake, (void*)&origSSLHandshake);
     // BoringSSL
-    MSHookFunction(&SSL_CTX_new, &my_SSL_CTX_new, &orig_SSL_CTX_new);
+    MSHookFunction(&SSL_CTX_new, &my_SSL_CTX_new, (void*)&orig_SSL_CTX_new);
 }
