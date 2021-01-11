@@ -93,6 +93,65 @@ void SSL_CTX_set_keylog_callback(SSL_CTX *ctx, void (*cb)(const SSL *ssl, const 
 
 SSL_CTX *(*orig_SSL_CTX_new)(const SSL_METHOD *method);
 
+// offsets of the keylog callback, retrieved by disassembling libboringssl
+// from the dyld_shared_cache, looking at function bssl::ssl_log_secret:
+//
+// 2b0 iPhone_4.0_64bit_12.0_16A366_Restore.ipsw
+// 2b0 iPhone_4.0_64bit_12.0.1_16A404_Restore.ipsw
+// 2a8 iPhone_4.0_64bit_12.1_16B5059d_Restore.ipsw
+// 2a8 iPhone_4.0_64bit_12.1_16B92_Restore.ipsw
+// 2a8 iPhone_4.0_64bit_12.2_16E227_Restore.ipsw
+// 2a8 iPhone_4.0_64bit_12.5_16H20_Restore.ipsw
+// 2b0 iPhone_4.7_13.0_17A577_Restore.ipsw
+// 2b0 iPhone_4.7_13.1_17A844_Restore.ipsw
+// 2b0 iPhone_4.7_13.2_17B84_Restore.ipsw
+// 2b0 iPhone_4.7_13.2.3_17B111_Restore.ipsw
+// 2c0 iPhone_4.7_13.3_17C54_Restore.ipsw
+// 2c0 iPhone_4.7_13.5_17F75_Restore.ipsw
+// 2c0 iPhone_4.7_13.7_17H35_Restore.ipsw
+// 2b8 iPhone_4.7_14.0_18A373_Restore.ipsw
+// 2b8 iPhone_4.7_14.3_18C66_Restore.ipsw
+
+// so we end up with:
+// [12.0, 12.1) 2b0
+// [12.1, 13.0) 2a8
+// [13.0, 13.3) 2b0
+// [13.3, 14.0) 2c0
+// [14.0, 15.0) 2b8
+
+struct OffsetItem {
+    double cfVersion;
+    size_t fieldOffset;
+};
+
+static const struct OffsetItem offsetTable[] = {
+    {1556.00,  0x2b0}, // 12.0
+    {1560.10,  0x2a8}, // 12.1
+    {1665.15,  0x2b0}, // 13.0
+    {1674.102, 0x2c0}, // 13.3
+    {1751.108, 0x2b8}, // 14.0
+    {1770.300, -1}     // 14.3
+};
+
+static size_t getFieldOffset(double cfVersion) {
+    for (int i=0; i<sizeof(offsetTable)/sizeof(struct OffsetItem)-1; ++i) {
+        if (cfVersion >= offsetTable[i].cfVersion &&
+            cfVersion <  offsetTable[i+1].cfVersion
+        ) {
+            os_log(OS_LOG_DEFAULT, "Tweak: Matched CF version %.3f between %.3f and %.3f",
+                cfVersion,
+                offsetTable[i].cfVersion,
+                offsetTable[i+1].cfVersion
+            );
+            os_log(OS_LOG_DEFAULT, "Tweak: Will use struct offset %lx", offsetTable[i].fieldOffset);
+            return offsetTable[i].fieldOffset;
+        }
+    }
+    return -1;
+}
+
+static size_t keylogCallbackOffset = -1;
+
 static void boringssl_keylog(const SSL *ssl, const char *line) {
     os_log(OS_LOG_DEFAULT, "Tweak: BSSL: %{public}s", line);
 }
@@ -101,7 +160,7 @@ static SSL_CTX *my_SSL_CTX_new(const SSL_METHOD *method) {
     SSL_CTX* ctx = orig_SSL_CTX_new(method);
     os_log(OS_LOG_DEFAULT, "Tweak: BSSL creating context");
 
-    void** keylog_callback = (void**)((char*)ctx + 0x2a8);
+    void** keylog_callback = (void**)((char*)ctx + keylogCallbackOffset);
     *keylog_callback = &boringssl_keylog;
 
     return ctx;
@@ -115,5 +174,10 @@ MSInitialize {
     // SecureTransport
     MSHookFunction(&SSLHandshake, &mySSLHandshake, (void*)&origSSLHandshake);
     // BoringSSL
-    MSHookFunction(&SSL_CTX_new, &my_SSL_CTX_new, (void*)&orig_SSL_CTX_new);
+    keylogCallbackOffset = getFieldOffset(kCFCoreFoundationVersionNumber);
+    if (keylogCallbackOffset > 0) {
+        MSHookFunction(&SSL_CTX_new, &my_SSL_CTX_new, (void*)&orig_SSL_CTX_new);
+    } else {
+        os_log(OS_LOG_DEFAULT, "Tweak: iOS version not supported; BoringSSL offset in struct not known");
+    }
 }
