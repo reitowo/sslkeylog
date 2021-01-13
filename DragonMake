@@ -11,9 +11,17 @@ depends: firmware (>= 12.0), mobilesubstrate
 description: Dump session keys to decrypt SSL traffic
 
 SSLKeyLog:
+    dir: tweak
     type: tweak
     files:
         - SSLKeyLog.m
     ldflags: "-lboringssl"
+
+sslkeylogd:
+    dir: daemon
+    type: cli
+    files:
+        - daemon.m
+    install_location: '/usr/libexec'
 
 # vim: ft=yaml
