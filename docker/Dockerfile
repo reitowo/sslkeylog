@@ -15,7 +15,8 @@ WORKDIR /home/user
 RUN curl -L https://github.com/sbingner/llvm-project/releases/download/v10.0.0-1/linux-ios-arm64e-clang-toolchain.tar.lzma | tar xJ && \
     rm -f ios-arm64e-clang-toolchain/lib/*.a
 
-RUN git clone https://github.com/DragonBuild/dragon e24fa7005d && \
+RUN git clone https://github.com/DragonBuild/dragon && \
     cd dragon && \
+    git checkout e24fa7005d && \
     git submodule update --init --recursive && \
     rm -rf .git
