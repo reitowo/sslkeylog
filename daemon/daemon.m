@@ -92,6 +92,7 @@ NSMutableSet* g_connections;
 
 void got_connection(xpc_connection_t xpcConn)
 {
+    xpc_connection_set_target_queue(xpcConn, dispatch_get_main_queue());
     SKLConnection* conn = [[SKLConnection alloc] initWithXPCConnection:xpcConn];
     os_log(OS_LOG_DEFAULT, "adding conn %{public}@ to set\n", conn);
     [g_connections addObject:conn];
@@ -99,7 +100,7 @@ void got_connection(xpc_connection_t xpcConn)
 
 int main()
 {
-    xpc_connection_t listenerConn = xpc_connection_create_mach_service("cy:xyz.nicolas17.sslkeylogd", NULL, XPC_CONNECTION_MACH_SERVICE_LISTENER);
+    xpc_connection_t listenerConn = xpc_connection_create_mach_service("cy:xyz.nicolas17.sslkeylogd", dispatch_get_main_queue(), XPC_CONNECTION_MACH_SERVICE_LISTENER);
 
     g_connections = [[NSMutableSet alloc] init];
 

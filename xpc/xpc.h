@@ -96,4 +96,6 @@ void xpc_connection_set_finalizer_f(xpc_connection_t, xpc_finalizer_t);
 void xpc_dictionary_set_data(xpc_object_t, const char*, const void*, size_t);
 void xpc_dictionary_set_data(xpc_object_t, const char*, const void*, size_t);
 const void * xpc_dictionary_get_data(xpc_object_t, const char *, size_t *);
+
+void xpc_connection_set_target_queue(xpc_connection_t connection, dispatch_queue_t targetq);
 #endif
