@@ -8,6 +8,7 @@ id: xyz.nicolas17.sslkeylog
 version: 0.1
 author: nicolas17
 depends: firmware (>= 12.0), mobilesubstrate
+description: Dump session keys to decrypt SSL traffic
 
 SSLKeyLog:
     type: tweak
@@ -16,4 +17,3 @@ SSLKeyLog:
     ldflags: "-lboringssl"
 
 # vim: ft=yaml
-
