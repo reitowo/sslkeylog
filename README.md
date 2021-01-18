@@ -19,18 +19,18 @@ and well, it needs Frida.)
 
 ## Usage
 
-Currently, this tweak sends the keys to the syslog,
-which I admit is quite inconvenient.
 To use it, install the .deb package,
-connect the device to a computer,
-and run a command like this:
-```
-idevicesyslog | sed -n -u 's/.*Tweak: \(BSSL\|ST\): \([A-Z].*\)/\2/p' | tee ~/ssl.log
-```
-
-After installing you also need to restart
-the process you want to capture the traffic of,
+and restart whatever processes
+you want to capture the traffic of (or reboot)
 so that the tweak is loaded.
+Then run `keylogclient` on the device,
+and it will output the key log to stdout.
+For example, you can get keys in real time on your computer with
+```
+ssh mobile@iphone keylogclient | tee sslkeys.txt
+```
+Or you could run `keylogclient > ssl.txt` directly on the device
+and copy the log file later.
 
 The key log file can then be [loaded in Wireshark](https://wiki.wireshark.org/TLS#TLS_Decryption)
 to decrypt captured TLS packets.
@@ -40,7 +40,6 @@ when new traffic arrives.
 
 ## Future plans
 
-* A more convenient way to access the keys rather than syslog.
 * An installation script to use when dpkg is not available.
   For example if you jailbreak an unactivated device with checkra1n,
   Cydia is not yet installed
