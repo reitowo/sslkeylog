@@ -10,6 +10,16 @@ author: nicolas17
 depends: firmware (>= 12.0), mobilesubstrate
 description: Dump session keys to decrypt SSL traffic
 
+postinst: |
+    #!/bin/sh
+    set -ex
+    launchctl load /Library/LaunchDaemons/xyz.nicolas17.sslkeylogd.plist
+
+prerm: |
+    #!/bin/sh
+    set -ex
+    launchctl unload /Library/LaunchDaemons/xyz.nicolas17.sslkeylogd.plist
+
 SSLKeyLog:
     dir: tweak
     type: tweak
@@ -20,8 +30,19 @@ SSLKeyLog:
 sslkeylogd:
     dir: daemon
     type: cli
+    cflags: -I..
     files:
         - daemon.m
+    stage:
+        - mkdir -p $proj_build_dir/$stagedir/Library/LaunchDaemons
+        - cp launchdaemon.plist $proj_build_dir/$stagedir/Library/LaunchDaemons/xyz.nicolas17.sslkeylogd.plist
     install_location: '/usr/libexec'
+
+keylogclient:
+    dir: client
+    type: cli
+    cflags: -I..
+    files:
+        - client.c
 
 # vim: ft=yaml
