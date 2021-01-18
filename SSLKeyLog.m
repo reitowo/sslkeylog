@@ -3,12 +3,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <CydiaSubstrate/CydiaSubstrate.h>
-#include <Foundation/Foundation.h>
 #include <CoreFoundation/CoreFoundation.h>
 #include <Security/SecureTransport.h>
 
 #include <os/log.h>
-#include <objc/objc.h>
 
 
 // SecureTransport {{{
