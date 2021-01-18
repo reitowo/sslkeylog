@@ -23,6 +23,7 @@ prerm: |
 SSLKeyLog:
     dir: tweak
     type: tweak
+    cflags: -I..
     files:
         - SSLKeyLog.m
     ldflags: "-lboringssl"

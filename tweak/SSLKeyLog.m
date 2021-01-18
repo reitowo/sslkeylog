@@ -7,7 +7,19 @@
 #include <Security/SecureTransport.h>
 
 #include <os/log.h>
+#include <xpc/xpc.h>
 
+void sendLineToDaemon(const char* line) {
+    xpc_connection_t conn = xpc_connection_create_mach_service("cy:xyz.nicolas17.sslkeylogd", NULL, 0);
+    xpc_connection_set_event_handler(conn, ^(xpc_object_t obj) {});
+    xpc_connection_resume(conn);
+
+    const char* keys[] = {"command", "data"};
+    xpc_object_t values[] = {xpc_int64_create(3), xpc_string_create(line)};
+    xpc_object_t msg = xpc_dictionary_create(keys, values, 2);
+    xpc_connection_send_message(conn, msg);
+    xpc_connection_cancel(conn);
+}
 
 // SecureTransport {{{
 
@@ -69,6 +81,16 @@ static OSStatus mySSLHandshake(SSLContextRef context) {
         os_log(OS_LOG_DEFAULT, "Tweak: ST requesting random returned status %d and size %lu", (int)result_r, random_size);
         os_log(OS_LOG_DEFAULT, "Tweak: ST requesting secret returned status %d and size %lu", (int)result_s, secret_size);
         os_log(OS_LOG_DEFAULT, "Tweak: ST: CLIENT_RANDOM %{public}s %{public}s", hexrandom, hexsecret);
+
+        // 13 for "CLIENT_RANDOM" + 2 for spaces + 1 for null = 16, but add a few more bytes to be safe
+        char line[SSL_CLIENT_SRVR_RAND_SIZE*2 + SSL_MASTER_SECRET_SIZE*2 + 20];
+
+        int bytes_needed = snprintf(line, sizeof(line), "CLIENT_RANDOM %s %s", hexrandom, hexsecret);
+        if (bytes_needed >= sizeof(line)) {
+            os_log(OS_LOG_DEFAULT, "Tweak: snprintf somehow needed more chars than expected?? %d >= %lu", bytes_needed, sizeof(line));
+        } else {
+            sendLineToDaemon(line);
+        }
     } else {
         os_log(OS_LOG_DEFAULT, "Tweak: ST handshake returned %d", (int)status);
     }
@@ -152,6 +174,7 @@ static size_t keylogCallbackOffset = -1;
 
 static void boringssl_keylog(const SSL *ssl, const char *line) {
     os_log(OS_LOG_DEFAULT, "Tweak: BSSL: %{public}s", line);
+    sendLineToDaemon(line);
 }
 
 static SSL_CTX *my_SSL_CTX_new(const SSL_METHOD *method) {
