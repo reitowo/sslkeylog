@@ -15,10 +15,7 @@ WORKDIR /home/user
 RUN curl -L https://github.com/sbingner/llvm-project/releases/download/v10.0.0-1/linux-ios-arm64e-clang-toolchain.tar.lzma | tar xJ && \
     rm -f ios-arm64e-clang-toolchain/lib/*.a
 
-RUN git clone https://github.com/DragonBuild/dragon && \
+RUN git clone https://github.com/DragonBuild/dragon e24fa7005d && \
     cd dragon && \
     git submodule update --init --recursive && \
     rm -rf .git
-
-COPY dragongen-clang-triple.diff .
-RUN patch -p1 -d dragon/DragonGen < dragongen-clang-triple.diff
