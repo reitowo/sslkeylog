@@ -38,12 +38,10 @@ NSMutableSet* g_connections;
 }
 - (void)didReceiveXPCEvent:(xpc_object_t)obj
 {
-    os_log(OS_LOG_DEFAULT, "connection got a thing\n");
     if (xpc_get_type(obj) == XPC_TYPE_DICTIONARY) {
-        os_log(OS_LOG_DEFAULT, "It's a dict!\n");
         [self didReceiveMessage: obj];
     } else if (xpc_get_type(obj) == XPC_TYPE_ERROR) {
-        os_log(OS_LOG_DEFAULT, "It's an error: %s\n", xpc_dictionary_get_string(obj, XPC_ERROR_KEY_DESCRIPTION));
+        os_log(OS_LOG_DEFAULT, "Connection got error: %s\n", xpc_dictionary_get_string(obj, XPC_ERROR_KEY_DESCRIPTION));
         os_log(OS_LOG_DEFAULT, "removing conn %{public}@ from set\n", self);
         [g_connections removeObject: self];
     }
@@ -105,12 +103,11 @@ int main()
     g_connections = [[NSMutableSet alloc] init];
 
     xpc_connection_set_event_handler(listenerConn, ^(xpc_object_t obj) {
-        os_log(OS_LOG_DEFAULT, "listener got a thing\n");
         if (xpc_get_type(obj) == XPC_TYPE_CONNECTION) {
-            os_log(OS_LOG_DEFAULT, "It's a connection!\n");
+            os_log(OS_LOG_DEFAULT, "Got new connection\n");
             got_connection(obj);
         } else if (xpc_get_type(obj) == XPC_TYPE_ERROR) {
-            os_log(OS_LOG_DEFAULT, "It's an error: %s\n", xpc_dictionary_get_string(obj, XPC_ERROR_KEY_DESCRIPTION));
+            os_log(OS_LOG_DEFAULT, "Listener got an error: %s\n", xpc_dictionary_get_string(obj, XPC_ERROR_KEY_DESCRIPTION));
             exit(1);
         }
     });
