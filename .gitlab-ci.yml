@@ -26,7 +26,7 @@ build:
   image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
   stage: build
   script:
-    - 'sed -i "s/^version: .*/version: $(git describe | cut -c2-)/" DragonMake'
+    - 'sed -i "/^version: .*/s,\$,~$(git describe | cut -d- -f2-)," DragonMake'
     - env PATH=/home/user/ios-arm64e-clang-toolchain/bin:$PATH /home/user/dragon/dragon b
   artifacts:
     paths:
