@@ -23,13 +23,13 @@ To use it, install the .deb package,
 and restart whatever processes
 you want to capture the traffic of (or reboot)
 so that the tweak is loaded.
-Then run `keylogclient` on the device,
+Then run `sslkeylog` on the device,
 and it will output the key log to stdout.
 For example, you can get keys in real time on your computer with
 ```
-ssh mobile@iphone keylogclient | tee sslkeys.txt
+ssh mobile@iphone sslkeylog | tee sslkeys.txt
 ```
-Or you could run `keylogclient > ssl.txt` directly on the device
+Or you could run `sslkeylog > ssl.txt` directly on the device
 and copy the log file later.
 
 The key log file can then be [loaded in Wireshark](https://wiki.wireshark.org/TLS#TLS_Decryption)

@@ -39,7 +39,7 @@ sslkeylogd:
         - cp launchdaemon.plist $proj_build_dir/$stagedir/Library/LaunchDaemons/xyz.nicolas17.sslkeylogd.plist
     install_location: '/usr/libexec'
 
-keylogclient:
+sslkeylog:
     dir: client
     type: cli
     cflags: -I..
