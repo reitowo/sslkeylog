@@ -1,0 +1,13 @@
+diff --git a/internal/tools/packaging b/internal/tools/packaging
+index 95f122793..c220d32b6 100644
+--- a/internal/tools/packaging
++++ b/internal/tools/packaging
+@@ -40,7 +40,7 @@ create_package()
+     mkdir -p .dragon/packages
+     find . -name '.DS_Store' -type f -delete
+     echo -e "${PackageColor}[Packager]${BoldColor} Building Package${NC}"
+-    dpkg-deb --build -Zgzip -z9 .dragon/_ .dragon/packages/
++    dpkg-deb --build --root-owner-group -Zgzip -z9 .dragon/_ .dragon/packages/
+     GENOUTPUT="$(ls .dragon/packages)"
+     mkdir -p packages 2> /dev/null
+     cp .dragon/packages/${GENOUTPUT} packages/${GENOUTPUT}

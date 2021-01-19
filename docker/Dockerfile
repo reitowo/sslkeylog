@@ -20,3 +20,6 @@ RUN git clone https://github.com/DragonBuild/dragon && \
     git checkout e24fa7005d && \
     git submodule update --init --recursive && \
     rm -rf .git
+
+COPY dragon-root-owner.diff .
+RUN patch -p1 -d dragon < dragon-root-owner.diff
