@@ -25,7 +25,7 @@ SSLKeyLog:
     type: tweak
     cflags: -I..
     files:
-        - SSLKeyLog.m
+        - SSLKeyLog.c
     ldflags: "-lboringssl"
 
 sslkeylogd:
