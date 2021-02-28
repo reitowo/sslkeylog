@@ -17,10 +17,14 @@ in which apps do certificate pinning.
 but it only works on BoringSSL and on less iOS versions,
 and well, it needs Frida.)
 
+NOTE: This "works on my machine" but hasn't yet been tested outside my own devices.
+Let me know about success/failure using it.
+
 ## Usage
 
-To use it, install the .deb package,
-and restart whatever processes
+To use this tweak, install the .deb package
+(make sure the mobilesubstrate dependency is installed too).
+Restart whatever processes
 you want to capture the traffic of (or reboot)
 so that the tweak is loaded.
 Then run `sslkeylog` on the device,
@@ -46,3 +50,6 @@ when new traffic arrives.
   and you need to access the home screen to install it,
   but you may want to capture the traffic of the activation itself
   before you get to the home screen.
+* Currently any process (even App Store apps) could get SSL keys
+  by connecting to the daemon.
+  Add entitlements to prevent this.
