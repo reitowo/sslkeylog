@@ -150,7 +150,7 @@ static const struct OffsetItem offsetTable[] = {
     {1665.15,  0x2b0}, // 13.0
     {1674.102, 0x2c0}, // 13.3
     {1751.108, 0x2b8}, // 14.0
-    {1770.300, -1}     // 14.3
+    {1854, -1}     // 15.0
 };
 
 static size_t getFieldOffset(double cfVersion) {

@@ -5,7 +5,7 @@
 ---
 name: SSLKeyLog
 id: xyz.nicolas17.sslkeylog
-version: 0.2
+version: 0.3
 author: nicolas17
 depends: firmware (>= 12.0), mobilesubstrate
 description: Dump session keys to decrypt SSL traffic
